@@ -1,0 +1,267 @@
+{
+  "registry_schema_version": "1.0",
+  "source": "SENSOR",
+  "datasets": [
+    {
+      "session_id": "baseline_sensor_001",
+      "role": "TRAINING",
+      "status": "VERIFIED",
+      "filename": "data/baselines/baseline_sensor_001.csv",
+      "sha256": "cbcbba0783e4d1df7d8ae6d2fa8ab5144d04e8a24616fe37566c780ec6e2d7f2",
+      "manifest_sha256": "25231ce5f4491dd6a9dc5e63066e42736f27fd98fd6783c6102ba9bf6b9d33ac"
+    },
+    {
+      "session_id": "baseline_sensor_002",
+      "role": "TRAINING",
+      "status": "VERIFIED",
+      "filename": "data/baselines/baseline_sensor_002.csv",
+      "sha256": "e40e7bce3f552a1653956c66f9c96eb81f9d01d796fdd50704728acef221243a",
+      "manifest_sha256": "3962d41f9310849c85b07348d38ebdc91367dfcd6240f6f615f4c284b440383d"
+    },
+    {
+      "session_id": "baseline_sensor_003",
+      "role": "TRAINING",
+      "status": "VERIFIED",
+      "filename": "data/baselines/baseline_sensor_003.csv",
+      "sha256": "7d2f052b89259815eba87759cc31d290369c831f1a165c2ac8b1ec362b3c6cd5",
+      "manifest_sha256": "b44a2caae55c1caa8baf6cbb4636ce170fb87d097d470867bbee4978bf9ed6b7"
+    },
+    {
+      "session_id": "baseline_sensor_004",
+      "role": "TRAINING",
+      "status": "VERIFIED",
+      "filename": "data/baselines/baseline_sensor_004.csv",
+      "sha256": "0d91e975dae17809c53e24de7759f1e640c24f955cc996952ace8ec19c1bd267",
+      "manifest_sha256": "ed0b23c370bddac26ed2e3f8c8e02c9023d61f2f1da28682a8857419d99607d3"
+    },
+    {
+      "session_id": "baseline_sensor_005",
+      "role": "VALIDATION",
+      "status": "VERIFIED",
+      "filename": "data/baselines/baseline_sensor_005.csv",
+      "sha256": "3a35c01bb5b0b808c7bd849063b20fb57d10ee6af1e869ef55d0409af02f4a7b",
+      "manifest_sha256": "2ceb323970b91e999a46f8d7b88877a55894c44e926c2322b00c9ea27505006c"
+    },
+    {
+      "session_id": "pilot_s1_001",
+      "role": "PILOT",
+      "status": "VERIFIED",
+      "purpose": "PILOT_TESTING",
+      "source": "SENSOR",
+      "scenario_id": "S1",
+      "scenario_state": "ACTIVE",
+      "filename": "data/reports/phase_11_1/pilot_s1_001/samples.csv",
+      "sha256": "27ee4d2a4cca7edaa6b98dba182e8e823fbfa1314017d26722688cd7040a0641",
+      "manifest_sha256": "f097d317ca97fabdb08040e1f80097e3640a769194cf3fa22b2b5c97b657f540"
+    },
+    {
+      "session_id": "pilot_s2_001",
+      "role": "PILOT",
+      "status": "PENDING",
+      "purpose": "PILOT_TESTING",
+      "source": "SENSOR",
+      "scenario_id": "S2",
+      "scenario_state": "ACTIVE"
+    },
+    {
+      "session_id": "test_s1_001",
+      "role": "TESTING",
+      "status": "PENDING",
+      "purpose": "FINAL_TESTING",
+      "source": "SENSOR",
+      "scenario_id": "S1",
+      "planned_duration_seconds": 300,
+      "sampling_interval_seconds": 1,
+      "scenario_state": "ACTIVE"
+    },
+    {
+      "session_id": "test_s1_002",
+      "role": "TESTING",
+      "status": "PENDING",
+      "purpose": "FINAL_TESTING",
+      "source": "SENSOR",
+      "scenario_id": "S1",
+      "planned_duration_seconds": 300,
+      "sampling_interval_seconds": 1,
+      "scenario_state": "ACTIVE"
+    },
+    {
+      "session_id": "test_s1_003",
+      "role": "TESTING",
+      "status": "PENDING",
+      "purpose": "FINAL_TESTING",
+      "source": "SENSOR",
+      "scenario_id": "S1",
+      "planned_duration_seconds": 300,
+      "sampling_interval_seconds": 1,
+      "scenario_state": "ACTIVE"
+    },
+    {
+      "session_id": "test_s2_001",
+      "role": "TESTING",
+      "status": "PENDING",
+      "purpose": "FINAL_TESTING",
+      "source": "SENSOR",
+      "scenario_id": "S2",
+      "planned_duration_seconds": 300,
+      "sampling_interval_seconds": 1,
+      "scenario_state": "ACTIVE"
+    },
+    {
+      "session_id": "test_s2_002",
+      "role": "TESTING",
+      "status": "PENDING",
+      "purpose": "FINAL_TESTING",
+      "source": "SENSOR",
+      "scenario_id": "S2",
+      "planned_duration_seconds": 300,
+      "sampling_interval_seconds": 1,
+      "scenario_state": "ACTIVE"
+    },
+    {
+      "session_id": "test_s2_003",
+      "role": "TESTING",
+      "status": "PENDING",
+      "purpose": "FINAL_TESTING",
+      "source": "SENSOR",
+      "scenario_id": "S2",
+      "planned_duration_seconds": 300,
+      "sampling_interval_seconds": 1,
+      "scenario_state": "ACTIVE"
+    },
+    {
+      "session_id": "test_s3_gradual_001",
+      "role": "TESTING",
+      "status": "PENDING",
+      "source": "SENSOR",
+      "purpose": "FINAL_TESTING",
+      "scenario_id": "S3",
+      "scenario_state": "DEFERRED",
+      "planned_duration_seconds": 300,
+      "sampling_interval_seconds": 1
+    },
+    {
+      "session_id": "test_s3_gradual_002",
+      "role": "TESTING",
+      "status": "PENDING",
+      "source": "SENSOR",
+      "purpose": "FINAL_TESTING",
+      "scenario_id": "S3",
+      "scenario_state": "DEFERRED",
+      "planned_duration_seconds": 300,
+      "sampling_interval_seconds": 1
+    },
+    {
+      "session_id": "test_s3_gradual_003",
+      "role": "TESTING",
+      "status": "PENDING",
+      "source": "SENSOR",
+      "purpose": "FINAL_TESTING",
+      "scenario_id": "S3",
+      "scenario_state": "DEFERRED",
+      "planned_duration_seconds": 300,
+      "sampling_interval_seconds": 1
+    },
+    {
+      "session_id": "test_s4_peak_001",
+      "role": "TESTING",
+      "status": "PENDING",
+      "source": "SENSOR",
+      "purpose": "FINAL_TESTING",
+      "scenario_id": "S4",
+      "scenario_state": "DEFERRED",
+      "planned_duration_seconds": 300,
+      "sampling_interval_seconds": 1
+    },
+    {
+      "session_id": "test_s4_peak_002",
+      "role": "TESTING",
+      "status": "PENDING",
+      "source": "SENSOR",
+      "purpose": "FINAL_TESTING",
+      "scenario_id": "S4",
+      "scenario_state": "DEFERRED",
+      "planned_duration_seconds": 300,
+      "sampling_interval_seconds": 1
+    },
+    {
+      "session_id": "test_s4_peak_003",
+      "role": "TESTING",
+      "status": "PENDING",
+      "source": "SENSOR",
+      "purpose": "FINAL_TESTING",
+      "scenario_id": "S4",
+      "scenario_state": "DEFERRED",
+      "planned_duration_seconds": 300,
+      "sampling_interval_seconds": 1
+    },
+    {
+      "session_id": "pilot_s2_002",
+      "role": "PILOT",
+      "status": "VERIFIED",
+      "source": "SENSOR",
+      "purpose": "PILOT_TESTING",
+      "scenario_id": "S2",
+      "scenario_state": "ACTIVE",
+      "planned_duration_seconds": 180,
+      "sampling_interval_seconds": 1,
+      "exploratory_additional_pilot": true,
+      "filename": "data/reports/phase_11_2_1/pilot_s2_002/samples.csv",
+      "sha256": "03a253e08be1ce6369b9e92c3b10f969b213f138a4e5fcd06cbeb7b437e0fbd1",
+      "manifest_sha256": "3b1f005860682a8f1585f383b4abaafaf8504e7af0c6992aa69f28319987b639"
+    }
+  ],
+  "scenario_revision": "phase-11-actual-sensor-v2",
+  "reservation_history": [
+    {
+      "session_id": "pilot_s3_001",
+      "role": "PILOT",
+      "status": "SUPERSEDED",
+      "purpose": "PILOT_TESTING",
+      "source": "SENSOR",
+      "scenario_id": "S3",
+      "prior_status": "PENDING",
+      "previous_scenario_name": "CO2 Sudden Peak",
+      "revision": "phase-11-actual-sensor-v2"
+    },
+    {
+      "session_id": "test_s3_001",
+      "role": "TESTING",
+      "status": "SUPERSEDED",
+      "purpose": "FINAL_TESTING",
+      "source": "SENSOR",
+      "scenario_id": "S3",
+      "planned_duration_seconds": 300,
+      "sampling_interval_seconds": 1,
+      "prior_status": "PENDING",
+      "previous_scenario_name": "CO2 Sudden Peak",
+      "revision": "phase-11-actual-sensor-v2"
+    },
+    {
+      "session_id": "test_s3_002",
+      "role": "TESTING",
+      "status": "SUPERSEDED",
+      "purpose": "FINAL_TESTING",
+      "source": "SENSOR",
+      "scenario_id": "S3",
+      "planned_duration_seconds": 300,
+      "sampling_interval_seconds": 1,
+      "prior_status": "PENDING",
+      "previous_scenario_name": "CO2 Sudden Peak",
+      "revision": "phase-11-actual-sensor-v2"
+    },
+    {
+      "session_id": "test_s3_003",
+      "role": "TESTING",
+      "status": "SUPERSEDED",
+      "purpose": "FINAL_TESTING",
+      "source": "SENSOR",
+      "scenario_id": "S3",
+      "planned_duration_seconds": 300,
+      "sampling_interval_seconds": 1,
+      "prior_status": "PENDING",
+      "previous_scenario_name": "CO2 Sudden Peak",
+      "revision": "phase-11-actual-sensor-v2"
+    }
+  ]
+}

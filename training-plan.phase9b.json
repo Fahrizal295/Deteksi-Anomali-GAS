@@ -1,0 +1,26 @@
+{
+  "plan_schema_version": "1.1",
+  "dataset_registry": "dataset-registry.phase9b.json",
+  "training_datasets": [
+    "data/baselines/baseline_sensor_001.csv",
+    "data/baselines/baseline_sensor_002.csv",
+    "data/baselines/baseline_sensor_003.csv",
+    "data/baselines/baseline_sensor_004.csv"
+  ],
+  "validation_session_ids": [
+    "baseline_sensor_005"
+  ],
+  "pilot_session_ids": [
+    "pilot_s1_001",
+    "pilot_s2_001"
+  ],
+  "testing_session_ids": [
+    "test_s1_001",
+    "test_s1_002",
+    "test_s1_003",
+    "test_s2_001",
+    "test_s2_002",
+    "test_s2_003"
+  ],
+  "testing_datasets": []
+}
