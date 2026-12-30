@@ -6,10 +6,7 @@ from enum import Enum
 from numbers import Real
 from math import isfinite
 
-try:
-    from .config import DEFAULT_CONFIG, SimulationConfig
-except ImportError:  # Supports direct execution through src/main.py.
-    from config import DEFAULT_CONFIG, SimulationConfig
+from .config import DEFAULT_CONFIG, PipelineConfig
 
 
 class WarningStatus(str, Enum):
@@ -20,7 +17,7 @@ class WarningStatus(str, Enum):
 
 
 class WarningManager:
-    def __init__(self, config: SimulationConfig = DEFAULT_CONFIG) -> None:
+    def __init__(self, config: PipelineConfig = DEFAULT_CONFIG) -> None:
         self.config = config
 
     def evaluate(

@@ -40,3 +40,18 @@ class SensorReading:
 
     def as_dict(self) -> dict[str, Any]:
         return asdict(self)
+
+
+LIVE_FIELDS = tuple(SensorReading.__dataclass_fields__) + (
+    "co_ma",
+    "co2_ma",
+    "feature_ready",
+    "rate_co",
+    "rate_co2",
+    "anomaly_score",
+    "is_anomaly",
+    "if_status",
+    "model_status",
+    "safety_status",
+    "status",
+)

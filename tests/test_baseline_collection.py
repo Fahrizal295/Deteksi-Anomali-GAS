@@ -1,8 +1,12 @@
 import csv
+import json
+
+import pytest
 from datetime import datetime, timezone
 
 from src.acquisition_service import BASELINE_FIELDS, _sensor_reading, collect_baseline
 from src.models import SensorReading
+from src.provenance import manifest_path, sha256_file
 from src.sensors.ze07_co import ZE07Snapshot
 from src.validation import validate_reading
 
@@ -35,7 +39,11 @@ def sensor_readings():
     return co, co2
 
 
-def test_collect_baseline_appends_sensor_fields_without_model(tmp_path):
+@pytest.mark.parametrize(("purpose", "session_id"), [
+    ("TRAINING_BASELINE", "baseline_sensor_004"),
+    ("VALIDATION_BASELINE", "baseline_sensor_005"),
+])
+def test_collect_baseline_writes_sensor_fields_and_manifest_without_model(tmp_path, purpose, session_id):
     co, co2 = sensor_readings()
     co_reader = FakeReader(co)
     co2_reader = FakeReader(co2)
@@ -49,7 +57,7 @@ def test_collect_baseline_appends_sensor_fields_without_model(tmp_path):
 
     output = tmp_path / "baseline.csv"
     count = collect_baseline(
-        3.0, output, co_reader=co_reader, co2_reader=co2_reader,
+        3.0, output, session_id=session_id, purpose=purpose, notes="Unit test reader fixture", co_reader=co_reader, co2_reader=co2_reader,
         clock=clock, sleep_fn=sleep,
     )
     assert count == 3
@@ -57,6 +65,12 @@ def test_collect_baseline_appends_sensor_fields_without_model(tmp_path):
         rows = list(csv.DictReader(handle))
     assert tuple(rows[0]) == BASELINE_FIELDS
     assert len(rows) == 3
+    assert [row["sample_id"] for row in rows] == ["0", "1", "2"]
+    assert {row["session_id"] for row in rows} == {session_id}
+    manifest = json.loads(manifest_path(output).read_text(encoding="utf-8"))
+    assert manifest["sha256"] == sha256_file(output)
+    assert manifest["source"] == "SENSOR" and manifest["status"] == "COMPLETED"
+    assert manifest["purpose"] == purpose
     assert rows[0]["co_ppm"] == "0.5"
     assert rows[0]["co2_ppm"] == "391.0"
     assert rows[0]["temperature_c"] == "25.0"
@@ -66,6 +80,13 @@ def test_collect_baseline_appends_sensor_fields_without_model(tmp_path):
     assert float(rows[0]["cycle_end_monotonic"]) >= float(rows[0]["cycle_start_monotonic"])
     assert rows[0]["co_diagnostics"] == "{}"
     assert rows[0]["co2_diagnostics"] == "{}"
+
+
+def test_reserved_validation_baseline_requires_explicit_purpose(tmp_path):
+    output = tmp_path / "baseline.csv"
+    with pytest.raises(ValueError, match="requires purpose VALIDATION_BASELINE"):
+        collect_baseline(1.0, output, session_id="baseline_sensor_005", notes="Unit test fixture")
+    assert not output.exists()
 
 
 def test_collect_baseline_does_not_overwrite_existing_rows(tmp_path):
@@ -79,13 +100,13 @@ def test_collect_baseline_does_not_overwrite_existing_rows(tmp_path):
     def sleep(seconds):
         current[0] += max(seconds, 1.0)
 
-    kwargs = {"co_reader": FakeReader(co), "co2_reader": FakeReader(co2), "clock": clock, "sleep_fn": sleep}
+    kwargs = {"session_id": "baseline-1", "notes": "Unit test reader fixture",
+              "co_reader": FakeReader(co), "co2_reader": FakeReader(co2), "clock": clock, "sleep_fn": sleep}
     collect_baseline(1.0, output, **kwargs)
-    current[0] = 0.0
-    collect_baseline(1.0, output, **kwargs)
-    with output.open(newline="", encoding="utf-8") as handle:
-        rows = list(csv.DictReader(handle))
-    assert len(rows) == 2
+    originals = output.read_bytes(), manifest_path(output).read_bytes()
+    with pytest.raises(FileExistsError):
+        collect_baseline(1.0, output, **kwargs)
+    assert (output.read_bytes(), manifest_path(output).read_bytes()) == originals
 
 
 def test_collect_baseline_handles_ctrl_c_and_keeps_partial_csv(tmp_path):
@@ -102,11 +123,12 @@ def test_collect_baseline_handles_ctrl_c_and_keeps_partial_csv(tmp_path):
 
     output = tmp_path / "baseline.csv"
     count = collect_baseline(
-        3.0, output, co_reader=InterruptingReader(co), co2_reader=FakeReader(co2),
+        3.0, output, session_id="baseline-1", notes="Unit test reader fixture", co_reader=InterruptingReader(co), co2_reader=FakeReader(co2),
         clock=lambda: 0.0, sleep_fn=lambda _: None,
     )
     assert count == 1
     assert output.exists()
+    assert json.loads(manifest_path(output).read_text())["status"] == "INTERRUPTED"
 
 
 def test_partial_sensor_failure_keeps_other_sensor_value_and_diagnostics():

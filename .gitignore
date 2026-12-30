@@ -20,3 +20,6 @@ logs/*
 Thumbs.db
 .pytest_cache/
 *.log
+
+# Local historical archive and data copies
+/archive/

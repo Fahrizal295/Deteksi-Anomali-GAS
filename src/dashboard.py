@@ -12,11 +12,11 @@ import streamlit as st
 try:
     from .acquisition_control import send_command
     from .config import DEFAULT_CONFIG
-    from .dummy_generator import SCENARIOS
+    from .live_feed import BASELINE_MODE, baseline_feed_active, read_sensor_feed
 except ImportError:  # Streamlit executes this file as a script.
     from acquisition_control import send_command
     from config import DEFAULT_CONFIG
-    from dummy_generator import SCENARIOS
+    from src.live_feed import BASELINE_MODE, baseline_feed_active, read_sensor_feed
 
 DATA_FILE = Path(os.getenv("GAS_DATA_FILE", "data/live_sensor_readings.csv"))
 CONTROL_FILE = Path(os.getenv("GAS_CONTROL_FILE", "data/acquisition_control.json"))
@@ -26,15 +26,7 @@ AUTO_REFRESH_INTERVAL_SECONDS = 2
 
 def load_readings(path: Path = DATA_FILE) -> pd.DataFrame:
     """Read the acquisition CSV without initializing sensors or models."""
-    if not path.exists():
-        return pd.DataFrame()
-    try:
-        frame = pd.read_csv(path)
-        if "timestamp" in frame:
-            frame["timestamp"] = pd.to_datetime(frame["timestamp"], utc=True, errors="coerce")
-        return frame
-    except (OSError, pd.errors.ParserError, UnicodeError):
-        return pd.DataFrame()
+    return read_sensor_feed(path)
 
 
 def freshness_state(
@@ -57,10 +49,20 @@ def freshness_state(
 
 def _chart(frame: pd.DataFrame, raw: str, moving_average: str, threshold: float, title: str) -> go.Figure:
     figure = go.Figure()
-    if raw in frame:
-        figure.add_trace(go.Scatter(x=frame["timestamp"], y=frame[raw], name="Raw", mode="lines"))
-    if moving_average in frame:
-        figure.add_trace(go.Scatter(x=frame["timestamp"], y=frame[moving_average], name="Moving Average", mode="lines"))
+    series = [(column, label) for column, label in ((raw, "Raw"), (moving_average, "Moving Average")) if column in frame]
+    if series:
+        lines = frame[["timestamp", *(column for column, _ in series)]].copy()
+        gaps = lines["timestamp"].diff().dt.total_seconds().gt(STALE_AFTER_SECONDS)
+        if gaps.any():
+            # A null point at the next real timestamp breaks the line without adding a reading.
+            lines.index = pd.RangeIndex(0, 2 * len(lines), 2)
+            breaks = lines.loc[gaps.to_numpy(), ["timestamp"]].copy()
+            breaks.index -= 1
+            lines = pd.concat([lines, breaks]).sort_index()
+        for column, label in series:
+            figure.add_trace(go.Scatter(
+                x=lines["timestamp"], y=lines[column], name=label, mode="lines", connectgaps=False,
+            ))
     figure.add_hline(y=threshold, line_dash="dash", line_color="red", annotation_text="Threshold")
     if "is_anomaly" in frame:
         anomalies = frame[frame["is_anomaly"].astype(str).str.lower() == "true"]
@@ -104,8 +106,8 @@ def _safe_number(row: pd.Series | None, name: str, available: bool, digits: int 
 
 def _compact_model_status(status: str) -> str:
     return {
-        "MODEL_UNAVAILABLE": "Unavailable",
-        "NOT_TRAINED": "Not trained",
+        "MODEL_UNAVAILABLE": "MODEL UNAVAILABLE",
+        "NOT_TRAINED": "MODEL UNAVAILABLE",
         "READY": "Ready",
     }.get(status, status)
 
@@ -113,15 +115,11 @@ def _compact_model_status(status: str) -> str:
 def _render_controls() -> None:
     with st.sidebar:
         st.header("Kontrol acquisition")
-        selected_mode = st.radio("Mode kontrol", ("SENSOR", "DUMMY"), index=0)
-        if selected_mode == "DUMMY":
-            scenario = st.selectbox("Skenario dummy", SCENARIOS)
-            st.caption("Mode DUMMY hanya aktif jika acquisition service dijalankan dengan --mode dummy.")
-        else:
-            scenario = None
-            st.caption("Monitoring sensor asli; dashboard tidak membuka UART/I²C.")
+        if baseline_feed_active(DATA_FILE):
+            st.info(BASELINE_MODE)
+            return
         if st.button("Start"):
-            send_command(CONTROL_FILE, "start", **({"scenario": scenario} if scenario else {}))
+            send_command(CONTROL_FILE, "start")
         if st.button("Pause"):
             send_command(CONTROL_FILE, "pause")
         if st.button("Reset"):
@@ -134,6 +132,8 @@ def _render_once() -> None:
     state, age = freshness_state(frame)
     latest = frame.iloc[-1] if not frame.empty else None
     values_available = _sensor_values_available(state, latest)
+    if baseline_feed_active(DATA_FILE):
+        st.info(BASELINE_MODE)
 
     st.markdown(
         f"### Data link: <span style='color:{_status_color(state)}'>{state}</span>"
@@ -160,14 +160,14 @@ def _render_once() -> None:
     if latest is None:
         safety_status = "UNAVAILABLE"
         if_status = "UNAVAILABLE"
-        model_status = "UNAVAILABLE"
+        model_status = "MODEL_UNAVAILABLE"
         sensor_quality = "NO DATA"
         source = "-"
     else:
         raw_safety_status = str(latest.get("safety_status", latest.get("status", "SENSOR ERROR")))
         raw_if_status = str(latest.get("if_status", "MODEL_UNAVAILABLE"))
         model_status = str(latest.get("model_status", raw_if_status))
-        safety_status = raw_safety_status if values_available else "UNAVAILABLE"
+        safety_status = raw_safety_status if values_available else ("SENSOR ERROR" if state == "LIVE" else "UNAVAILABLE")
         if_status = raw_if_status if values_available else "UNAVAILABLE"
         sensor_quality = "VALID" if values_available else ("STALE DATA" if state == "STALE" else "INVALID")
         source = str(latest.get("source", "-"))

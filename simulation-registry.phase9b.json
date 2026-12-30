@@ -1,0 +1,44 @@
+{
+  "registry_schema_version": "1.0",
+  "namespace": "SIMULATION",
+  "source": "SIMULATION",
+  "sessions": [
+    {
+      "session_id": "sim_s4_001",
+      "scenario_id": "S4",
+      "status": "DEFERRED",
+      "prior_status": "RESERVED"
+    },
+    {
+      "session_id": "sim_s4_002",
+      "scenario_id": "S4",
+      "status": "DEFERRED",
+      "prior_status": "RESERVED"
+    },
+    {
+      "session_id": "sim_s4_003",
+      "scenario_id": "S4",
+      "status": "DEFERRED",
+      "prior_status": "RESERVED"
+    },
+    {
+      "session_id": "sim_s5_001",
+      "scenario_id": "S5",
+      "status": "DEFERRED",
+      "prior_status": "RESERVED"
+    },
+    {
+      "session_id": "sim_s5_002",
+      "scenario_id": "S5",
+      "status": "DEFERRED",
+      "prior_status": "RESERVED"
+    },
+    {
+      "session_id": "sim_s5_003",
+      "scenario_id": "S5",
+      "status": "DEFERRED",
+      "prior_status": "RESERVED"
+    }
+  ],
+  "status": "DEFERRED"
+}

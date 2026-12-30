@@ -30,7 +30,8 @@ def test_stcc4_measurement_crc_rejects_corruption():
 def test_stcc4_status_uses_big_endian_bytes_and_preserves_0x0100():
     raw = measurement_bytes(status=0x0100)
     driver = DFRobot_STCC4_I2C.__new__(DFRobot_STCC4_I2C)
-    driver._read_data = lambda command, length: raw
+    driver.begin_measurement_read = lambda: None
+    driver._read_measurement_bytes = lambda: raw
 
     measurement = driver.measurement()
 

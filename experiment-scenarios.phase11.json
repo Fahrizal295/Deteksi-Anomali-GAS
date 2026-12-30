@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "revision": "phase-11-actual-sensor-v2",
+  "source": "SENSOR",
+  "sampling_interval_seconds": 1,
+  "pilot_duration_seconds": 180,
+  "final_duration_seconds": 300,
+  "final_trials_per_scenario": 3,
+  "simulation": "DEFERRED",
+  "passive_vehicle_cabin": {
+    "protocol_version": "passive-cabin-v1",
+    "prepared_trial_ids": ["test_s3_001", "test_s3_002", "test_s4_001"],
+    "scenario_identity": "RESERVATION_ONLY_NOT_OBSERVED_CONCENTRATION_PATTERN",
+    "duration_seconds": 300,
+    "sampling_interval_seconds": 1,
+    "stabilization_readings": 15,
+    "phase": "PASSIVE_OBSERVATION",
+    "intentional_gas_release": false,
+    "execution_requires": "passive-cabin-safety-v1 operator confirmation; no controlled-exposure authorization"
+  },
+  "scenarios": [
+    {
+      "id": "S1",
+      "name": "Normal",
+      "co": "stable",
+      "co2": "stable",
+      "state": "ACTIVE"
+    },
+    {
+      "id": "S2",
+      "name": "CO2 Gradual Increase",
+      "co": "stable",
+      "co2": "gradual_increase",
+      "state": "ACTIVE"
+    },
+    {
+      "id": "S3",
+      "name": "Simultaneous Gradual Increase",
+      "co": "gradual_increase",
+      "co2": "gradual_increase",
+      "state": "PREPARED_SAFETY_BLOCKED",
+      "prepared_trial_ids": ["test_s3_001"],
+      "execution_requires": "s3-safety-v1 facility documentation and explicit operator approval",
+      "schedule_seconds": {"NORMAL": [0, 30], "GRADUAL_INCREASE": [30, 270], "RECOVERY": [270, 300]}
+    },
+    {
+      "id": "S4",
+      "name": "Simultaneous Sudden Peak",
+      "co": "sudden_peak",
+      "co2": "sudden_peak",
+      "state": "DEFERRED"
+    }
+  ],
+  "active": {
+    "pilots": 2,
+    "final_trials": 6,
+    "samples_including_pilots": 2160,
+    "minutes": 36
+  },
+  "all_final": {
+    "trials": 12,
+    "samples": 3600,
+    "minutes": 60
+  }
+}

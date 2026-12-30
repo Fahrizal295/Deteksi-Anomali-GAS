@@ -1,7 +1,6 @@
 """Winsen ZE07-CO UART adapter.
 
-The serial device is opened only when ``open()`` is called, so Windows dummy
-mode can import this module without Raspberry Pi hardware.
+The serial device is opened only when ``open()`` is called, so the module can be imported on Windows without Raspberry Pi hardware.
 """
 
 from __future__ import annotations

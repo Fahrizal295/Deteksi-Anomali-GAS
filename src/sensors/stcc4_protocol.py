@@ -3,6 +3,13 @@
 from __future__ import annotations
 
 
+class STCC4ReadError(RuntimeError):
+    """Classified failure in a single command or response transaction."""
+
+    def __init__(self, category: str, detail: str):
+        super().__init__(detail)
+        self.category = category
+
 def crc8_word(value: int) -> int:
     """STCC4 CRC-8 over one big-endian 16-bit word (poly 0x31, init 0xFF)."""
     crc = 0xFF

@@ -16,7 +16,8 @@ import smbus2
 import time
 from typing import Optional, Tuple, Union
 
-from ..stcc4_protocol import validate_measurement_crc
+from ..stcc4_protocol import STCC4ReadError, validate_measurement_crc
+import errno
  
 class DFRobot_STCC4:
     """Base class for DFRobot STCC4 CO2 sensor"""
@@ -322,27 +323,52 @@ class DFRobot_STCC4_I2C(DFRobot_STCC4):
 
         return 0
  
+    def _write_measurement_command(self, command: int) -> None:
+        try:
+            self._bus.i2c_rdwr(smbus2.i2c_msg.write(self._device_addr, command.to_bytes(2, "big")))
+        except OSError as exc:
+            raise STCC4ReadError("i2c_transport_errors", f"I2C command write failed (errno={exc.errno})") from exc
+
     def start_measurement(self) -> bool:
-        """Start continuous measurement"""
-        if not self._write_cmd16(self.STCC4_START_CONT_MEASURE):
+        """Start continuous measurement and allow the first conversion."""
+        try:
+            self._write_measurement_command(self.STCC4_START_CONT_MEASURE)
+        except STCC4ReadError:
             return False
         time.sleep(1)
         return True
  
     def stop_measurement(self) -> bool:
         """Stop continuous measurement"""
-        if not self._write_cmd16(self.STCC4_STOP_CONT_MEASURE):
+        try:
+            self._write_measurement_command(self.STCC4_STOP_CONT_MEASURE)
+        except STCC4ReadError:
             return False
-        time.sleep(1)
+        time.sleep(1.2)
         return True
  
-    def measurement(self) -> Optional[Tuple[int, float, float, int]]:
-        """Read measurement data"""
-        raw_data = self._read_data(self.STCC4_READ_MEASURE, 12)
-        if raw_data is None or len(raw_data) < 12:
-            return None
+    def begin_measurement_read(self) -> None:
+        self._write_measurement_command(self.STCC4_READ_MEASURE)
+        time.sleep(0.001)
+
+    def _read_measurement_bytes(self) -> bytes:
+        read_message = smbus2.i2c_msg.read(self._device_addr, 12)
+        try:
+            self._bus.i2c_rdwr(read_message)
+        except OSError as exc:
+            # Linux does not distinguish the sensor's empty-buffer NACK from
+            # all other causes of these errors on the Raspberry Pi adapter.
+            nack_errnos = (errno.ENXIO, getattr(errno, "EREMOTEIO", 121))
+            category = "read_nack_or_remote_io" if exc.errno in nack_errnos else "i2c_transport_errors"
+            raise STCC4ReadError(category, f"I2C measurement read failed (errno={exc.errno})") from exc
+        return bytes(read_message)
+
+    def read_measurement_response(self) -> Tuple[int, float, float, int]:
+        raw_data = self._read_measurement_bytes()
+        if len(raw_data) != 12:
+            raise STCC4ReadError("short_responses", "I2C measurement response is not 12 bytes")
         if not validate_measurement_crc(raw_data):
-            return None
+            raise STCC4ReadError("crc_errors", "STCC4 measurement CRC mismatch")
             
         # Parse CO2 concentration
         co2_concentration = (raw_data[0] << 8) | raw_data[1]
@@ -359,6 +385,14 @@ class DFRobot_STCC4_I2C(DFRobot_STCC4):
         sensor_status = (raw_data[9] << 8) | raw_data[10]
         
         return (co2_concentration, temperature, humidity, sensor_status)
+
+    def measurement(self) -> Optional[Tuple[int, float, float, int]]:
+        """Compatibility entry point for callers expecting a tuple or None."""
+        try:
+            self.begin_measurement_read()
+            return self.read_measurement_response()
+        except STCC4ReadError:
+            return None
  
     def set_rht_compensation(self, temperature: float, humidity: float) -> bool:
         """Set temperature and humidity compensation"""
